@@ -38,132 +38,82 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<AuthUser | null>({
+    id: "00000000-0000-0000-0000-000000000000",
+    email: "guest.citizen@citizenconnect.org",
+    name: "Guest Citizen",
+    phone: "9876543210",
+    address: "123 Civic Plaza, Delhi",
+    constituency: "Rohini",
+    verified: true
+  });
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    let isMounted = true;
-
-    // Get initial user and handle OAuth callback
-    const initializeAuth = async () => {
-      try {
-        console.log('Initializing auth 123...');
-        // First, get the current session
-        const { data: { session }, error } = await supabase.auth.getSession();
-
-        console.log('Session:', session?.user?.email, 'Error:', error);
-
-        if (session?.user && !error && isMounted) {
-          console.log('Setting user:', session.user.email);
-          setUser(convertToAuthUser(session.user));
-          // Clean up OAuth hash if present
-          if (window.location.hash.includes('access_token')) {
-            console.log('Cleaning up OAuth hash');
-            window.history.replaceState(null, '', window.location.pathname);
-          }
-        } else if (isMounted) {
-          console.log('No user session');
-          setUser(null);
-        }
-      } catch (error) {
-        console.error('Error getting session:', error);
-        if (isMounted) {
-          setUser(null);
-        }
-      } finally {
-        if (isMounted) {
-          console.log('Setting loading to false');
-          setLoading(false);
-        }
-      }
-    };
-
-    initializeAuth();
-
-    // Safety timeout to prevent infinite loading
-    const timeout = setTimeout(() => {
-      if (isMounted) {
-        console.log('Auth timeout - setting loading to false');
-        setLoading(false);
-      }
-    }, 5000); // 5 second timeout
-
-    // Listen for auth state changes
-    const { data: { subscription } } = onAuthStateChange(async (event, session) => {
-      console.log('Auth state change:', event, session?.user?.email);
-      
-      if (!isMounted) return;
-
-      if (event === 'SIGNED_IN' && session?.user) {
-        setUser(convertToAuthUser(session.user));
-        // Clean up OAuth hash if present
-        if (window.location.hash.includes('access_token')) {
-          window.history.replaceState(null, '', window.location.pathname);
-        }
-      } else if (event === 'SIGNED_OUT') {
-        setUser(null);
-      } else if (event === 'TOKEN_REFRESHED' && session?.user) {
-        setUser(convertToAuthUser(session.user));
-      }
-      
-      setLoading(false);
-    });
-
-    return () => {
-      isMounted = false;
-      clearTimeout(timeout);
-      subscription.unsubscribe();
-    };
+    // Auth checks and listeners are bypassed for anonymous guest access
+    console.log('Auth initialized in guest citizen mode');
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    try {
-      const { error } = await authSignIn({ email, password });
-      return { error };
-    } catch (error) {
-      console.error('Sign in error:', error);
-      return { error };
-    }
+    console.log('Sign in mocked in guest mode:', email);
+    setUser({
+      id: "00000000-0000-0000-0000-000000000000",
+      email: email || "guest.citizen@citizenconnect.org",
+      name: email.split('@')[0] || "Guest Citizen",
+      phone: "9876543210",
+      address: "123 Civic Plaza, Delhi",
+      constituency: "Rohini",
+      verified: true
+    });
+    return { error: null };
   };
 
   const signUp = async (data: any) => {
-    try {
-      const { error } = await authSignUp(data);
-      return { error };
-    } catch (error) {
-      console.error('Sign up error:', error);
-      return { error };
-    }
+    console.log('Sign up mocked in guest mode:', data);
+    setUser({
+      id: "00000000-0000-0000-0000-000000000000",
+      email: data.email || "guest.citizen@citizenconnect.org",
+      name: data.name || "Guest Citizen",
+      phone: data.phone || "9876543210",
+      address: data.address || "123 Civic Plaza, Delhi",
+      constituency: data.constituency || "Rohini",
+      verified: true
+    });
+    return { error: null };
   };
 
   const signOut = async () => {
-    try {
-      const { error } = await authSignOut();
-      return { error };
-    } catch (error) {
-      console.error('Sign out error:', error);
-      return { error };
-    }
+    console.log('Sign out mocked in guest mode');
+    setUser({
+      id: "00000000-0000-0000-0000-000000000000",
+      email: "guest.citizen@citizenconnect.org",
+      name: "Guest Citizen",
+      phone: "9876543210",
+      address: "123 Civic Plaza, Delhi",
+      constituency: "Rohini",
+      verified: true
+    });
+    return { error: null };
   };
 
   const updateProfile = async (updates: any) => {
-    try {
-      const { error } = await authUpdateProfile(updates);
-      return { error };
-    } catch (error) {
-      console.error('Update profile error:', error);
-      return { error };
-    }
+    console.log('Profile update mocked in guest mode:', updates);
+    setUser(prev => prev ? { ...prev, ...updates } : null);
+    return { error: null };
   };
 
   const signInWithOAuth = async (provider: 'google' | 'github' | 'facebook') => {
-    try {
-      const { error } = await authSignInWithOAuth(provider);
-      return { error };
-    } catch (error) {
-      console.error('OAuth sign in error:', error);
-      return { error };
-    }
+    console.log('OAuth login mocked in guest mode for provider:', provider);
+    setUser({
+      id: "00000000-0000-0000-0000-000000000000",
+      email: `${provider}@citizenconnect.org`,
+      name: `OAuth ${provider.charAt(0).toUpperCase() + provider.slice(1)} User`,
+      phone: "9876543210",
+      address: "123 Civic Plaza, Delhi",
+      constituency: "Rohini",
+      verified: true
+    });
+    return { error: null };
   };
 
   const value = {

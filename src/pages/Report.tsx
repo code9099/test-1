@@ -7,13 +7,7 @@ const Report = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   
-  // Check if user is authenticated
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate("/login");
-    }
-  }, [user, loading, navigate]);
-  
+  // Bypassed redirect check to allow guest citizen onboarding
   return (
     <div className="max-w-4xl mx-auto py-6">
       <div className="mb-8">

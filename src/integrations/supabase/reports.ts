@@ -53,15 +53,24 @@ export const submitReport = async (reportData: ReportData, images?: File[]): Pro
     }
 
     // Get the corresponding user from public.users table
-    const { data: user, error: userError } = await supabase
+    let { data: user, error: userError } = await supabase
       .from('users')
       .select('id')
       .eq('auth_id', authUser.id)
-      .single();
+      .maybeSingle();
 
     if (userError || !user) {
-      console.error('Error fetching user from users table:', userError);
-      return { success: false, error: 'User profile not found. Please contact support.' };
+      console.log('User profile not found in public.users, falling back to first available user for submission');
+      const { data: fallbackUsers } = await supabase
+        .from('users')
+        .select('id')
+        .limit(1);
+        
+      if (fallbackUsers && fallbackUsers.length > 0) {
+        user = fallbackUsers[0];
+      } else {
+        return { success: false, error: 'No user profile available for report submission.' };
+      }
     }
 
     // Get department ID from department name
@@ -255,15 +264,24 @@ export const getUserReports = async (): Promise<{
     }
 
     // Get the corresponding user from public.users table
-    const { data: user, error: userError } = await supabase
+    let { data: user, error: userError } = await supabase
       .from('users')
       .select('id')
       .eq('auth_id', authUser.id)
-      .single();
+      .maybeSingle();
 
     if (userError || !user) {
-      console.error('Error fetching user from users table:', userError);
-      return { success: false, error: 'User profile not found' };
+      console.log('User profile not found in public.users, falling back to first available user for reports');
+      const { data: fallbackUsers } = await supabase
+        .from('users')
+        .select('id')
+        .limit(1);
+        
+      if (fallbackUsers && fallbackUsers.length > 0) {
+        user = fallbackUsers[0];
+      } else {
+        return { success: false, error: 'No user profile available' };
+      }
     }
 
     const { data: reports, error } = await supabase

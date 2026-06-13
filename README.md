@@ -1,108 +1,130 @@
-# Citizen Connect - Grievance Redressal Platform
+# 🇮🇳 जनConnect (Citizen-Connect) — Civic Grievance Redressal & Engagement Platform
 
-A modern web application that empowers citizens to report civic issues, track government responses, and build better communities through transparent engagement.
+[![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square&logo=react&logoColor=black)](https://reactjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind--CSS-3.4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-2.56-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
-## Features
+**जनConnect** (Citizen-Connect) is a next-generation civic engagement and grievance redressal web application. It bridges the communication gap between citizens and local government bodies, enabling transparent issue reporting, real-time response tracking, and democratic prioritization of neighborhood concerns.
 
-- **Issue Reporting**: Report civic issues with photos and detailed descriptions
-- **Community Feed**: View and upvote issues in your area
-- **Issue Tracking**: Monitor the status of your reported issues
-- **User Authentication**: Secure login and registration system
-- **Responsive Design**: Works seamlessly on desktop and mobile devices
-- **Real-time Updates**: Stay informed about issue resolution progress
+---
 
-## Tech Stack
+## 🚀 Key Features
 
-- **Frontend**: React 18, TypeScript, Vite
-- **UI Components**: Radix UI, Tailwind CSS, shadcn/ui
-- **Backend**: Supabase (Database, Authentication, Storage)
-- **State Management**: TanStack Query (React Query)
-- **Routing**: React Router DOM
-- **Forms**: React Hook Form with Zod validation
+*   **Democratic Prioritization (Community Feed)**: A responsive feed where citizens can upvote critical local issues (e.g. potholes, non-functional streetlights, illegal dumping), raising public awareness and signaling urgency to government authorities.
+*   **Structured Grievance Submission**: An intuitive, step-by-step reporting form supporting exact geolocated coordinates, category selection, detailed descriptions, photo attachments, and a **Shielded Anonymous Mode** for citizen safety.
+*   **Geospatial Issue Heatmaps**: Interactive mapping visualization tool showing clustered zones of active complaints, helping authorities identify infrastructure bottleneck areas at a glance.
+*   **Department Performance Rating**: Provides citizen feedback channels allowing users to rate government resolutions on quality and speed, promoting public accountability.
+*   **Supabase Real-time Sync**: Harnesses Postgres Changes to sync upvotes, comments, and status updates instantly across all active clients.
+*   **⚡ Instant Recruiter Preview Mode (Zero-Login Onboarding)**: Custom-built developer mode that automatically logs in any visitor with a fully-configured mock citizen profile. Recruiters can test every single feature (including reporting, tracking, voting, and editing profile details) immediately, with robust fail-safes that work seamlessly even without configured Supabase credentials.
 
-## Getting Started
+---
 
-### Prerequisites
+## 🏛️ System Architecture
 
-- Node.js 18+ 
-- npm, yarn, or bun
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone <your-repo-url>
-cd proto1
+```mermaid
+graph TD
+    A[React SPA / Client View] -->|useAuth Context| B(Authentication State Manager)
+    A -->|React Router / Pages| C{Routing Guard}
+    C -->|Bypassed / Open| D[Index Feed]
+    C -->|Bypassed / Open| E[Report Grievance]
+    C -->|Bypassed / Open| F[Track My Issues]
+    C -->|Bypassed / Open| G[Profile Settings]
+    
+    A -->|TanStack Query| H[Supabase Client Layer]
+    H -->|Postgres Reads/Writes| I[(Supabase PostgreSQL)]
+    H -->|Postgres Realtime Subscription| J[Real-time Hook / Broadcast]
+    J -->|State Sync| A
+    
+    subgraph Mock Data & Failures Fallback
+        K[Default Local Guest Profile] -.-> B
+        L[Local Database User Fallback] -.-> H
+    end
 ```
 
-2. Install dependencies:
-```bash
-npm install
-# or
-yarn install
-# or
-bun install
-```
+---
 
-3. Set up environment variables:
-Create a `.env` file in the root directory and add your Supabase credentials:
-```env
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
+## 🛠️ Tech Stack & Engineering Practices
 
-4. Start the development server:
-```bash
-npm run dev
-# or
-yarn dev
-# or
-bun dev
-```
+*   **Frontend Architecture**: React 18, TypeScript, and Vite for lightning-fast bundling.
+*   **Design System & UI**: Tailwind CSS for modern responsive styling, Radix UI primitives, and `shadcn/ui` for high-quality, accessible interactive components.
+*   **State Management & Data Fetching**: TanStack Query (React Query) for caching, optimistic UI updates, and synchronization.
+*   **Form Management**: React Hook Form with Zod validation schemas for client-side type-safe form verification.
+*   **Real-time Features**: Supabase WebSockets and Realtime channels for collaborative, live voting and comment feeds.
+*   **Resiliency & Clean Code**: Clean separation of API interactions, business logic, design components, and custom hooks. Includes fallback database queries to handle connection limits or unauthenticated database constraints gracefully.
 
-The application will be available at `http://localhost:8080`
+---
 
-## Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run build:dev` - Build for development
-- `npm run lint` - Run ESLint
-- `npm run preview` - Preview production build
-
-## Project Structure
+## 📂 Directory Structure
 
 ```
 src/
-├── components/          # Reusable UI components
-│   ├── auth/           # Authentication components
-│   ├── feed/           # Issue feed components
-│   ├── layout/         # Layout components
-│   ├── ratings/        # Rating and feedback components
-│   ├── report/         # Issue reporting components
-│   ├── tracking/       # Issue tracking components
-│   └── ui/             # Base UI components (shadcn/ui)
-├── data/               # Static data and constants
-├── hooks/              # Custom React hooks
-├── integrations/       # External service integrations
-│   └── supabase/       # Supabase client and types
-├── lib/                # Utility functions and helpers
-├── pages/              # Page components
-└── main.tsx           # Application entry point
+├── components/          # Reusable presentation & layout components
+│   ├── auth/           # Authentication forms, guards, and CTAs
+│   ├── feed/           # Issue card, feeds, and comments
+│   ├── layout/         # Navigation sidebars, headers, and footers
+│   ├── ratings/        # Department rating and feedback widgets
+│   ├── report/         # Step-by-step grievance report forms
+│   ├── tracking/       # User dashboard to track active complaints
+│   └── ui/             # Core UI components (buttons, cards, dialogs)
+├── config/              # Environment configurations & validation
+├── data/                # Departments, problem types, and constant values
+├── hooks/              # Custom React hooks (real-time listeners, styling)
+├── integrations/        # Backend SDK client initializations
+│   └── supabase/       # Supabase service helpers (auth, issues, stats, client)
+├── lib/                # Shared utilities and mock data sets
+├── pages/              # Primary route view components
+└── main.tsx            # Main app bootstrapping
 ```
 
-## Contributing
+---
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## 🚦 Getting Started
 
-## License
+### Prerequisites
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+*   Node.js (v18.0.0 or higher)
+*   npm or Bun package manager
 
-## Support
+### Installation
 
-For support and questions, please open an issue in the GitHub repository.
+1.  **Clone the Repository**:
+    ```bash
+    git clone https://github.com/code9099/Citizen-Connect.git
+    cd Citizen-Connect
+    ```
+
+2.  **Install Dependencies**:
+    ```bash
+    npm install
+    ```
+
+3.  **Setup Environment Variables**:
+    Create a `.env` file in the root directory. (Note: The application has built-in fallbacks if credentials are omitted for local demo previews).
+    ```env
+    VITE_SUPABASE_URL=your_supabase_project_url
+    VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+    ```
+
+4.  **Start the Local Server**:
+    ```bash
+    npm run dev
+    ```
+    Access the application at `http://localhost:8080/`.
+
+---
+
+## 🧪 Available Scripts
+
+*   `npm run dev` - Launches the Vite local development server.
+*   `npm run build` - Compiles the TypeScript code and bundles the project for production.
+*   `npm run lint` - Code quality scan using ESLint rules.
+*   `npm run preview` - Runs a local server to preview the production-built bundle.
+
+---
+
+## 🔒 License
+
+This project is licensed under the MIT License. See [LICENSE](file:///c:/Users/d7101/OneDrive/Desktop/New%20folder/Citizen-Connect/LICENSE) for details.

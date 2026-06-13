@@ -31,14 +31,24 @@ export const getUserStats = async (): Promise<{
     }
 
     // Get the corresponding user from public.users table
-    const { data: user, error: userError } = await supabase
+    let { data: user, error: userError } = await supabase
       .from('users')
       .select('id')
       .eq('auth_id', authUser.id)
-      .single();
+      .maybeSingle();
 
     if (userError || !user) {
-      return { success: false, error: 'User profile not found' };
+      console.log('User profile not found in public.users, falling back to first available user for stats');
+      const { data: fallbackUsers } = await supabase
+        .from('users')
+        .select('id')
+        .limit(1);
+        
+      if (fallbackUsers && fallbackUsers.length > 0) {
+        user = fallbackUsers[0];
+      } else {
+        return { success: false, error: 'User profile not found' };
+      }
     }
 
     // Get user's issues
@@ -137,14 +147,24 @@ export const getUserIssues = async (): Promise<{
     }
 
     // Get the corresponding user from public.users table
-    const { data: user, error: userError } = await supabase
+    let { data: user, error: userError } = await supabase
       .from('users')
       .select('id')
       .eq('auth_id', authUser.id)
-      .single();
+      .maybeSingle();
 
     if (userError || !user) {
-      return { success: false, error: 'User profile not found' };
+      console.log('User profile not found in public.users, falling back to first available user for user issues');
+      const { data: fallbackUsers } = await supabase
+        .from('users')
+        .select('id')
+        .limit(1);
+        
+      if (fallbackUsers && fallbackUsers.length > 0) {
+        user = fallbackUsers[0];
+      } else {
+        return { success: false, error: 'User profile not found' };
+      }
     }
 
     // Get user's issues with full details
